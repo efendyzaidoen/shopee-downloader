@@ -31,4 +31,4 @@ if st.button("🔍 Cari Video"):
                 st.error(f"Error: {e}")
 
 st.divider()
-st.caption("Dibuat oleh Efendy - Denpasar, Bali")
+st.caption("Dibuat oleh Edho Tensei - mataram, Lombok")
