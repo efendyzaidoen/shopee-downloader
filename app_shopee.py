@@ -28,3 +28,4 @@ def home():
             pesan = "BERHASIL! Cek di Files > LinuxRunner > Shared"
     return render_template_string(HTML, pesan=pesan)
 app.run(host="0.0.0.0", port=5000)
+EOF
