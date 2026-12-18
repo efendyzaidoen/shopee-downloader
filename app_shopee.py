@@ -1,31 +1,34 @@
-from flask import Flask, request, render_template_string
-import os, re
-app = Flask(__name__)
-HTML = """
-<h1>Shopee Downloader</h1>
-<h3>Buatan Min</h3>
-<form method="POST">
-  <input type="text" name="link" placeholder="Paste link Shopee Video" style="width:300px; padding:10px">
-  <br><br>
-  <button type="submit" style="padding:10px 20px; background:orange; color:white; border:none">DOWNLOAD</button>
-</form>
-<p>{{ pesan }}</p>
-"""
-@app.route("/", methods=["GET", "POST"])
-def home():
-    pesan = ""
-    if request.method == "POST":
-        link = request.form.get("link")
-        os.system(f'curl -L -s -A "Mozilla/5.0" "{link}" -o halaman.html')
-        with open("halaman.html", errors="ignore") as f:
-            isi = f.read()
-        hasil = list(dict.fromkeys(re.findall(r'https://[^"\\s\\\\]*\\.mp4[^"\\s\\\\]*', isi)))
-        if not hasil:
-            pesan = "GAGAL: Video disembunyiin Shopee"
-        else:
-            video_url = max(hasil, key=len)
-            os.system(f'wget -O /mnt/LinuxRunnerShared/video-shopee.mp4 "{video_url}"')
-            pesan = "BERHASIL! Cek di Files > LinuxRunner > Shared"
-    return render_template_string(HTML, pesan=pesan)
-app.run(host="0.0.0.0", port=5000)
-EOF
+import streamlit as st
+import requests, re
+
+st.set_page_config(page_title="Shopee Video Downloader", page_icon="🛒")
+st.title("🛒 Shopee Video Downloader")
+st.write("Paste link Shopee Video, langsung download tanpa watermark!")
+
+url = st.text_input("Paste Link Shopee di sini:")
+
+if st.button("🔍 Cari Video"):
+    if not url:
+        st.warning("Isi dulu linknya min!")
+    else:
+        with st.spinner("Lagi nyari videonya..."):
+            try:
+                headers = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"}
+                r = requests.get(url, headers=headers, timeout=20, allow_redirects=True)
+                html = r.text
+                # cari link mp4 di halaman
+                videos = re.findall(r'https://[^"\']+\.mp4[^"\']*', html)
+                videos = list(dict.fromkeys(videos))
+                if videos:
+                    st.success(f"Ketemu {len(videos)} video!")
+                    for i, v in enumerate(videos):
+                        st.video(v)
+                        st.link_button(f"⬇️ Download Video {i+1}", v)
+                else:
+                    st.error("Videeonya nggak ketemu. Coba link Shopee Video yang lain, yang dari tombol Share.")
+                    st.info("Tips: Buka Shopee > Video > Share > Copy Link")
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+st.divider()
+st.caption("Dibuat oleh Efendy - Denpasar, Bali")
